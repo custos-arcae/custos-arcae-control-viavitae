@@ -1,0 +1,35 @@
+# --- Terraform working artefacts --------------------------------------------
+# Never committed (AGENTS §1.1, ADR-0014 §3.3). State files and tfvars can carry
+# endpoints, node names and the API token secret.
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.crashlog
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+# The provider lock file IS kept: it records the exact pinned provider checksum.
+
+# --- IDE / OS / editor / env hygiene ----------------------------------------
+.idea/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.coverage.*
+*.log
+.env
+.env.local
+.vault-password
+.vault-password.*
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+\#*\#
+.\#*
