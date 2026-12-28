@@ -1,0 +1,39 @@
+name: Terraform
+on:
+  pull_request:
+    paths:
+      - "infrastructure/**"
+      - ".github/workflows/terraform.yml"
+permissions:
+  contents: read
+jobs:
+  validate:
+    name: fmt + tflint + validate (no apply)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infrastructure
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - name: Init (backend disabled)
+        run: terraform init -backend=false
+      - name: Format check
+        run: terraform fmt -check -recursive
+      - name: Validate
+        run: terraform validate
+      # NOTE: defaults.run.working-directory applies only to run: steps, not to
+      # uses: steps, so --chdir is what points tflint at the root module. tflint
+      # refuses --recursive together with --chdir ("cannot use --recursive and
+      # --chdir at the same time"), so module dirs are not standalone-linted
+      # here; they are still checked, because the terraform validate step above
+      # loads every module in the tree.
+      - name: tflint
+        uses: terraform-linters/tflint@e34bda7f398c139d7bc528261ee96998c10e79c8
+        with:
+          args: --chdir=infrastructure --format=compact
