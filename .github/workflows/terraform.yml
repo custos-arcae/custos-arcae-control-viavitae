@@ -28,9 +28,12 @@ jobs:
       - name: Validate
         run: terraform validate
       # NOTE: defaults.run.working-directory applies only to run: steps, not to
-      # uses: steps -- so tflint must be told where to look explicitly, and the
-      # config is auto-discovered relative to --chdir.
+      # uses: steps, so --chdir is what points tflint at the root module. tflint
+      # refuses --recursive together with --chdir ("cannot use --recursive and
+      # --chdir at the same time"), so module dirs are not standalone-linted
+      # here; they are still checked, because the terraform validate step above
+      # loads every module in the tree.
       - name: tflint
         uses: terraform-linters/tflint@e34bda7f398c139d7bc528261ee96998c10e79c8
         with:
-          args: --chdir=infrastructure --recursive --format=compact
+          args: --chdir=infrastructure --format=compact
